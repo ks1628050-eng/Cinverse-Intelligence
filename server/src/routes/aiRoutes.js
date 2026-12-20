@@ -6,6 +6,7 @@ import {
   listConversations,
   listAgentTasks,
   makeDedicatedAgentHandler,
+  runSdkAgentEndpoint,
 } from '../controllers/aiController.js';
 import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
@@ -26,6 +27,7 @@ router.post('/ai/chat', optionalAuth, validateBody(chatSchema), asyncHandler(cha
 router.get('/ai/conversations', requireAuth, asyncHandler(listConversations));
 
 router.get('/agents/tasks', optionalAuth, asyncHandler(listAgentTasks));
+router.post('/agents/sdk-agent', optionalAuth, asyncHandler(runSdkAgentEndpoint));
 router.post('/agents/research', optionalAuth, asyncHandler(makeDedicatedAgentHandler('universe_research_agent')));
 router.post('/agents/timeline', optionalAuth, asyncHandler(makeDedicatedAgentHandler('timeline_agent')));
 router.post('/agents/character', optionalAuth, asyncHandler(makeDedicatedAgentHandler('character_intelligence_agent')));

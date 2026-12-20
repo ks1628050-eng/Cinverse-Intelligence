@@ -1,4 +1,6 @@
 import { AGENT_REGISTRY, orchestrateRequest } from '../agents/masterOrchestrator.js';
+import { runCineverseToolAgent, cineverseTools } from '../agents/cineverseToolAgent.js';
+import { isAiGatewayConfigured } from '../config/env.js';
 import {
   createRecord,
   findByIdRecord,
@@ -16,8 +18,31 @@ export async function getAgentsInfo(_req, res) {
   res.json({
     orchestrator: 'master_orchestrator',
     aiMode: getAiModeInfo(),
+    sdkAgent: {
+      available: isAiGatewayConfigured(),
+      model: getAiModeInfo().model,
+      tools: Object.keys(cineverseTools),
+    },
     agents,
   });
+}
+
+export async function runSdkAgentEndpoint(req, res) {
+  const { query, universeSlug = '', projectId = '' } = req.body;
+  if (!isAiGatewayConfigured()) {
+    return res.status(503).json({
+      error:
+        'Vercel AI Gateway is not configured. Set AI_GATEWAY_API_KEY (or deploy on Vercel with OIDC) on the backend to run ToolLoopAgent live.',
+      tools: Object.keys(cineverseTools),
+    });
+  }
+  const response = await runCineverseToolAgent({
+    query,
+    universeSlug,
+    userId: req.user?.id || 'guest-session',
+    projectId,
+  });
+  return res.json({ response });
 }
 
 export async function chatWithAssistant(req, res) {

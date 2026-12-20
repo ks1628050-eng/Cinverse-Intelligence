@@ -10,6 +10,7 @@
     "seed": "node src/scripts/seed.js"
   },
   "dependencies": {
+    "ai": "^7.1.15",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

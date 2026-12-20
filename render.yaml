@@ -13,5 +13,9 @@ services:
         generateValue: true
       - key: LLM_PROVIDER
         value: none
+      - key: AI_GATEWAY_MODEL
+        value: google/gemini-3.8-flash
+      - key: AI_GATEWAY_API_KEY
+        sync: false
       - key: MONGODB_URI
         sync: false

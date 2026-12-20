@@ -107,9 +107,11 @@ Every domain record retains `verificationStatus`, `canonStatus`, `confidenceLeve
 | `MONGODB_URI` | `mongodb://127.0.0.1:27017/cineverse_intelligence` | MongoDB connection string |
 | `JWT_SECRET` | dev fallback | Secret key for signing JWTs |
 | `JWT_EXPIRES_IN` | `7d` | JWT expiry |
-| `LLM_PROVIDER` | `none` | `gemini`, `openai`, or `none` (backend-only) |
-| `LLM_API_KEY` | `""` | API key for live LLM calls (never sent to frontend) |
-| `LLM_MODEL` | provider default | Optional model override (e.g., `gemini-2.0-flash`, `gpt-4o-mini`) |
+| `AI_GATEWAY_API_KEY` | `""` | Vercel AI Gateway key for live `ToolLoopAgent` (`ai@7.1.15`, backend-only; OIDC works automatically on Vercel) |
+| `AI_GATEWAY_MODEL` | `google/gemini-3.8-flash` | AI Gateway model ID (`provider/model`) for `ToolLoopAgent` |
+| `LLM_PROVIDER` | `none` | Optional legacy fallback: `gemini`, `openai`, or `none` (backend-only) |
+| `LLM_API_KEY` | `""` | Optional legacy API key (never sent to frontend) |
+| `LLM_MODEL` | provider default | Optional legacy model override |
 
 > **Transparency Note:** When `LLM_API_KEY` is empty, CineVerse runs in **demo-grounded** mode — responses are synthesized strictly from stored database records without contacting external AI models or live web sources. When MongoDB is unreachable, the app runs in **demo-memory** mode and flags this clearly in the UI header and `/api/health`.
 
@@ -125,6 +127,7 @@ Every domain record retains `verificationStatus`, `canonStatus`, `confidenceLeve
 - `GET /api/timelines?universe=mcu&type=chronological|release|event`
 - `PATCH /api/continuity-issues/:id` — Triage (`open | confirmed | disputed | resolved`)
 - `GET /api/ai/agents`, `POST /api/ai/chat`, `GET /api/ai/conversations`
+- `POST /api/agents/sdk-agent` — Direct Vercel AI SDK v7 `ToolLoopAgent` endpoint (uses 6 database tools + `Output.object()`)
 - `POST /api/agents/{research|timeline|character|connections|continuity|story|creator}`
 - `GET /api/lab/universes/:idOrSlug/analysis`
 - `GET/POST /api/creator/projects`, `GET/PATCH/DELETE /api/creator/projects/:id`, plus `/movies`, `/characters`, `/storylines`, `/events`, `/relationships`, `/continuity-check`

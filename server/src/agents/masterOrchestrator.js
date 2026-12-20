@@ -5,6 +5,8 @@ import { runConnectionIntelligenceAgent } from './connectionIntelligenceAgent.js
 import { runContinuityAnalysisAgent } from './continuityAnalysisAgent.js';
 import { runStoryAnalysisAgent } from './storyAnalysisAgent.js';
 import { runUniverseCreatorAgent } from './universeCreatorAgent.js';
+import { runCineverseToolAgent } from './cineverseToolAgent.js';
+import { isAiGatewayConfigured } from '../config/env.js';
 
 export const AGENT_REGISTRY = {
   universe_research_agent: {
@@ -80,6 +82,22 @@ function classifyAgent(query) {
 
 export async function orchestrateRequest({ query, universeSlug = '', userId = 'anonymous', projectId = '', forcedAgent = '' }) {
   const resolvedSlug = detectUniverseSlug(query, universeSlug);
+
+  // When Vercel AI Gateway is configured and no legacy specialist is forced, run the real AI SDK v7 ToolLoopAgent
+  if (!forcedAgent && isAiGatewayConfigured()) {
+    try {
+      const sdkResult = await runCineverseToolAgent({
+        query,
+        universeSlug: resolvedSlug,
+        userId,
+        projectId,
+      });
+      if (sdkResult) return sdkResult;
+    } catch (err) {
+      console.warn(`[ai-sdk] ToolLoopAgent call failed (${err.message}); falling back to specialist router.`);
+    }
+  }
+
   const selectedAgent = forcedAgent && AGENT_REGISTRY[forcedAgent] ? forcedAgent : classifyAgent(query);
 
   const response = await AGENT_REGISTRY[selectedAgent].runner({

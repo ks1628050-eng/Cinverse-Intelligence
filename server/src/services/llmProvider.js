@@ -1,13 +1,23 @@
-import { env, isLiveLlmConfigured } from '../config/env.js';
+import { env, isAiGatewayConfigured, isLiveLlmConfigured } from '../config/env.js';
 
 export function getAiModeInfo() {
+  if (isAiGatewayConfigured()) {
+    return {
+      mode: 'live-llm',
+      provider: 'vercel-ai-gateway',
+      model: env.aiGatewayModel,
+      sdk: 'ai@7.1.15 (ToolLoopAgent)',
+      note: `Connected via Vercel AI SDK ToolLoopAgent & AI Gateway (${env.aiGatewayModel}).`,
+    };
+  }
   return {
     mode: isLiveLlmConfigured() ? 'live-llm' : 'demo-grounded',
     provider: isLiveLlmConfigured() ? env.llmProvider : 'none',
     model: isLiveLlmConfigured() ? env.llmModel || defaultModel(env.llmProvider) : 'deterministic-grounded-engine',
+    sdk: 'ai@7.1.15 (ToolLoopAgent ready)',
     note: isLiveLlmConfigured()
       ? `Connected to ${env.llmProvider} via backend environment variables.`
-      : 'No LLM_API_KEY configured on backend. Running transparent data-grounded demo engine strictly from stored records.',
+      : 'No AI_GATEWAY_API_KEY or LLM_API_KEY configured on backend. Running transparent data-grounded demo engine strictly from stored records.',
   };
 }
 

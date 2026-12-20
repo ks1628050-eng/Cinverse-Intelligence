@@ -16,11 +16,18 @@ export const env = {
   llmProvider: (process.env.LLM_PROVIDER || 'none').toLowerCase(),
   llmApiKey: process.env.LLM_API_KEY || '',
   llmModel: process.env.LLM_MODEL || '',
+  aiGatewayApiKey: process.env.AI_GATEWAY_API_KEY || '',
+  aiGatewayModel: process.env.AI_GATEWAY_MODEL || 'google/gemini-3.8-flash',
+  vercelOidcToken: process.env.VERCEL_OIDC_TOKEN || '',
 };
+
+export function isAiGatewayConfigured() {
+  return Boolean(env.aiGatewayApiKey || env.vercelOidcToken);
+}
 
 export function isLiveLlmConfigured() {
   return Boolean(
-    env.llmApiKey &&
-      (env.llmProvider === 'openai' || env.llmProvider === 'gemini')
+    isAiGatewayConfigured() ||
+      (env.llmApiKey && (env.llmProvider === 'openai' || env.llmProvider === 'gemini'))
   );
 }
